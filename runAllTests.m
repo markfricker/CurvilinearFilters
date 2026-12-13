@@ -66,7 +66,11 @@ addpath(fullfile(root, 'ERnet', 'src'));
 % ---------------------------------------------------------------------------
 suites = {
     'Hessian',         fullfile(root, 'Hessian',         'tests', 'TestHessian.m');
+    'Hessian3D',       fullfile(root, 'Hessian',         'tests', 'TestHessian3D.m');
+    'Hessian3DAniso',  fullfile(root, 'Hessian',         'tests', 'TestHessian3DAniso.m');
+    'FrobeniusMask3D', fullfile(root, 'Hessian',         'tests', 'TestFrobeniusMask3D.m');
     'MFAT',            fullfile(root, 'MFAT',            'tests', 'TestMfat.m');
+    'MFAT3D',          fullfile(root, 'MFAT',            'tests', 'TestMfat3D.m');
     'PhaseCongruency', fullfile(root, 'PhaseCongruency', 'tests', 'TestPhaseCongruency.m');
     'SOAGK',           fullfile(root, 'SOAGK',           'tests', 'TestSoagk.m');
     'SteerGauss',      fullfile(root, 'SOAGK',           'tests', 'TestSteerGauss.m');
