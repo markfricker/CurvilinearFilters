@@ -72,7 +72,7 @@ for k = 1:numel(sigmas)
     else
         s = sigmas(k);
     end
-    if isAniso
+    if isAniso || ~isscalar(s)   % per-axis sigma vector: Aniso path (see hessian3DFilters)
         [Dxx,Dxy,Dxz,Dyy,Dyz,Dzz] = applyHessian3DAniso(im, s, spacing);
     else
         [Dxx,Dxy,Dxz,Dyy,Dyz,Dzz] = applyHessian3D(im, s);

@@ -118,7 +118,11 @@ for k = 1:numel(sigmas)
         sigma = sigmas(k);
     end
 
-    if isAniso
+    % A per-axis sigma vector needs the Aniso path even at unit spacing:
+    % hessianEigen3D/applyHessian3D take a scalar sigma only (sigma^2 of a
+    % 1x3 vector errored for isotropic Spacing, 2026-12-13). With spacing
+    % [1 1 1] the Aniso path equals the isotropic one for scalar sigma.
+    if isAniso || ~isscalar(sigma)
         [L1, L2, L3] = hessianEigen3DAniso(I, sigma, options.Spacing, options.Precision);
     else
         [L1, L2, L3] = hessianEigen3D(I, sigma, options.Precision);

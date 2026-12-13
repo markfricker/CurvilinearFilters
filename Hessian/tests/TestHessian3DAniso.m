@@ -168,6 +168,31 @@ classdef TestHessian3DAniso < matlab.unittest.TestCase
             tc.verifyEqual(nnz(masked(bgRegion)), 0);
         end
 
+        function testPerAxisSigma_unitSpacing_matchesAnisoPath(tc)
+            % Regression (2026-12-13): a per-axis sigma vector with Spacing
+            % exactly [1 1 1] took the isotropic branch, whose scalar-only
+            % sigma^2 errored ("Incorrect dimensions for raising a matrix
+            % to a power") -- isotropic stacks crashed AnalyzER's
+            % vesselness3D enhance. It must now equal the Aniso path with
+            % a spacing a hair off unit.
+            [y, ~, z] = ndgrid(1:30, 1:60, 1:41);
+            vol = single(exp(-((y-15).^2 + (z-21).^2) / (2*2^2)));
+            sig = {[2 2 3], [3 3 3]};
+            p.alpha = 0.5; p.beta = 0.5;
+
+            [R1, s1] = hessian3DFilters(vol, 'FilterType','vesselness', ...
+                'Sigmas', sig, 'Spacing', [1 1 1], 'Parameters', p);
+            [R2, s2] = hessian3DFilters(vol, 'FilterType','vesselness', ...
+                'Sigmas', sig, 'Spacing', [1 1 1+eps], 'Parameters', p);
+            tc.verifyGreaterThan(max(R1(:)), 0);
+            tc.verifyEqual(R1, R2, 'AbsTol', 1e-5 * max(R2(:)));
+            tc.verifyEqual(s1, s2);
+
+            m1 = localFrobeniusMask3D(R1, vol, sig, 2, [1 1 1]);
+            m2 = localFrobeniusMask3D(R2, vol, sig, 2, [1 1 1+eps]);
+            tc.verifyEqual(m1, m2, 'AbsTol', 1e-5 * max(R2(:)));
+        end
+
         function testChainRuleScaling_dim1TwiceAsCoarse_recoversSamePhysicalCurvature(tc)
             % A quadratic bowl has a FIXED true physical curvature (2a)
             % regardless of how finely/coarsely it happens to be sampled.
